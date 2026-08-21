@@ -117,6 +117,10 @@ def get_bot_class(exchange: str):
         from exchanges.hyperliquid import HyperliquidBot
 
         return HyperliquidBot
+    if exchange == "hyperlink":
+        from exchanges.hyperlink import HyperlinkBot
+
+        return HyperlinkBot
     if exchange == "kucoin":
         from exchanges.kucoin import KucoinBot
 

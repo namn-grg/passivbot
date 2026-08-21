@@ -79,6 +79,23 @@ def test_setup_bot_known_exchange_uses_specific_bot():
             assert result._order_churn_gate_enabled_for_connector is True
 
 
+def test_setup_bot_hyperlink_uses_native_connector_without_churn_gate():
+    from passivbot import setup_bot
+
+    config = {"live": {"user": "test_user"}}
+    mock_user_info = {"exchange": "hyperlink", "private_key": "agent_private_key"}
+
+    with patch("passivbot.load_user_info", return_value=mock_user_info):
+        with patch("exchanges.hyperlink.HyperlinkBot") as mock_hyperlink_bot:
+            mock_bot = MagicMock()
+            mock_hyperlink_bot.return_value = mock_bot
+            result = setup_bot(config)
+
+    mock_hyperlink_bot.assert_called_once_with(config)
+    assert result is mock_bot
+    assert result._order_churn_gate_enabled_for_connector is False
+
+
 @pytest.mark.parametrize(
     ("exchange", "target"),
     [

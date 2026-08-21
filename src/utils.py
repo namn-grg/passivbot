@@ -475,7 +475,9 @@ def filter_markets(markets: dict, exchange: str, quote=None, verbose=False) -> (
         elif not k.endswith(f"/{quote}:{quote}"):
             ineligible[k] = v
             reasons[k] = "wrong quote"
-        elif exchange == "hyperliquid" and float(v.get("info", {}).get("openInterest", 0)) == 0.0:
+        elif to_ccxt_exchange_id(exchange) == "hyperliquid" and float(
+            v.get("info", {}).get("openInterest", 0)
+        ) == 0.0:
             # Zero open interest means market is inactive
             # Note: onlyIsolated=True is allowed for HIP-3 stock perps
             ineligible[k] = v
@@ -603,6 +605,10 @@ def to_ccxt_exchange_id(exchange: str) -> str:
     # Explicit mapping for known special case
     if ex == "binance":
         return "binanceusdm"
+    if ex == "hyperlink":
+        # HyperLink has no CCXT connector. Its Passivbot adapter uses CCXT's
+        # Hyperliquid client only for public market data and local parsing.
+        return "hyperliquid"
 
     # If already a futures/perp id, keep as-is
     if ex.endswith("usdm") or ex.endswith("futures"):
@@ -1159,6 +1165,7 @@ def split_exchange_qualified_market_identifier(identifier: str):
                 "fake",
                 "gate",
                 "gateio",
+                "hyperlink",
                 "hyperliquid",
                 "kucoin",
                 "kucoinfutures",
@@ -1199,6 +1206,7 @@ _MARKET_DENOMINATION_CONVENTIONS = {
     "binance": frozenset({"prefix"}),
     "bitget": frozenset({"prefix"}),
     "bybit": frozenset({"prefix", "suffix"}),
+    "hyperlink": frozenset({"k_prefix"}),
     "hyperliquid": frozenset({"k_prefix"}),
     "kucoin": frozenset({"prefix"}),
 }

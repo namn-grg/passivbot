@@ -1,11 +1,14 @@
 from types import SimpleNamespace
 
+import pytest
+
 from fill_events_manager import _build_fetcher_for_bot, HyperliquidFetcher
 
 
-def test_build_fetcher_hyperliquid():
+@pytest.mark.parametrize("exchange", ["hyperliquid", "hyperlink"])
+def test_build_fetcher_hyperliquid_family(exchange):
     bot = SimpleNamespace()
-    bot.exchange = "hyperliquid"
+    bot.exchange = exchange
     bot.cca = "dummy"
     bot.user = "u"
     bot.markets_dict = {}

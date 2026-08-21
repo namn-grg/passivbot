@@ -4,6 +4,11 @@ All notable user-facing changes will be documented in this file.
 
 ## Unreleased
 
+- Added core-perpetual live support for HyperLink using native agent-signed private REST requests
+  with Hyperliquid public market data. The connector enforces HyperLink's required client order
+  IDs, serializes private requests, defaults to the five-order resting limit with close/risk
+  priority, caps leverage conservatively at 5x, and fails closed on ambiguous open-order semantics.
+
 - Added mean position-holding time and positions-held-per-day scoring and limits to Apple MPS
   optimization for single-coin and one-sided multi-coin EMA Anchor and Trailing Martingale runs.
   Metal records each completed position duration plus every open tail with constant-size sum and

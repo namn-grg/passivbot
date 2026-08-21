@@ -20,6 +20,7 @@ nav:
   - Fake Live: fake_live.md
   - Container Deployment: container_deployment.md
   - Stock Perps: stock_perps.md
+  - HyperLink: hyperlink.md
   - Metrics: metrics.md
   - Troubleshooting: troubleshooting.md
 theme:
