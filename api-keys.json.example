@@ -43,6 +43,11 @@
         "private_key": "private_key",
         "is_vault": false
     },
+    "hyperlink_01" : {
+        "exchange": "hyperlink",
+        "private_key": "agent_private_key",
+        "open_order_limit": 5
+    },
     "gateio_01" : {
         "exchange": "gateio",
         "key": "key",

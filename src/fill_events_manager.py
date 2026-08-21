@@ -3744,7 +3744,7 @@ class FillEventsManager:
             # operate on the original files.
             if self._events and not allow_legacy_contract:
                 payload = [ev.to_dict() for ev in self._events]
-                if self.exchange.lower() == "hyperliquid":
+                if self.exchange.lower() in {"hyperlink", "hyperliquid"}:
                     payload = _expand_hyperliquid_coalesced_events(payload)
                 for raw in payload:
                     self._apply_fee_policy(raw)
@@ -5061,7 +5061,7 @@ class FillEventsManager:
         if not self._events:
             logger.debug("[fills] refresh_latest: cache empty, falling back to full refresh")
         start_ms = None
-        is_hyperliquid = self.exchange.lower() == "hyperliquid"
+        is_hyperliquid = self.exchange.lower() in {"hyperlink", "hyperliquid"}
         if self._events:
             overlap = max(1, int(overlap))
             if is_hyperliquid:
@@ -8068,6 +8068,7 @@ EXCHANGE_BOT_CLASSES: Dict[str, Tuple[str, str]] = {
     "bitunix": ("exchanges.bitunix", "BitunixBot"),
     "bybit": ("exchanges.bybit", "BybitBot"),
     "fake": ("exchanges.fake", "FakeBot"),
+    "hyperlink": ("exchanges.hyperlink", "HyperlinkBot"),
     "hyperliquid": ("exchanges.hyperliquid", "HyperliquidBot"),
     "gateio": ("exchanges.gateio", "GateIOBot"),
     "kucoin": ("exchanges.kucoin", "KucoinBot"),
@@ -8223,7 +8224,7 @@ def _build_fetcher_for_bot(bot, symbols: List[str]) -> BaseFetcher:
         return BybitFetcher(api=bot.cca)
     if exchange == "fake":
         return FakeFetcher(api=bot.cca)
-    if exchange == "hyperliquid":
+    if exchange in {"hyperlink", "hyperliquid"}:
         return HyperliquidFetcher(
             api=bot.cca,
             symbol_resolver=lambda value: resolver(value),
@@ -8239,7 +8240,8 @@ def _build_fetcher_for_bot(bot, symbols: List[str]) -> BaseFetcher:
     if exchange == "weex":
         return WeexFetcher(api=bot.cca)
     supported = (
-        "binance, bitget, bitunix, bybit, fake, gateio, hyperliquid, kucoin, okx, weex"
+        "binance, bitget, bitunix, bybit, fake, gateio, hyperlink, hyperliquid, "
+        "kucoin, okx, weex"
     )
     raise ValueError(
         f"Unsupported exchange '{exchange}' for live fill events; realized PnL, "

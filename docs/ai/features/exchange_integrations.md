@@ -6,8 +6,8 @@ requires explicit user approval; prefer offline request-construction tests.
 ## Supported Live-Exchange Boundary
 
 The supported production live connectors are Binance, Bybit, Bitget, Bitunix, OKX, Gate.io,
-KuCoin, Hyperliquid, and WEEX. The fake connector is an offline deterministic test harness, not an
-exchange.
+KuCoin, Hyperliquid, HyperLink, and WEEX. The fake connector is an offline deterministic test
+harness, not an exchange.
 
 Defx is deliberately unsupported. `src/exchanges/defx.py` and the `setup_bot()` routing branch are
 stale legacy placeholders retained only until a separate cleanup removes them. Their presence does
@@ -439,6 +439,28 @@ after the fill is not locally present; wider-timeframe candles or an
 earliest-available reset are not parity-safe substitutes. Once that range is
 dense, only the bounded non-persistent open-tail projection described in the
 candlestick-manager contract may bridge delayed current candles.
+
+## HyperLink
+
+HyperLink is a private prime-broker layer over Hyperliquid, not a CCXT exchange. Its connector uses
+Hyperliquid only for public market metadata, prices, candles, and local response normalization.
+All private account reads and writes go to HyperLink's agent-signed `POST /exchange` endpoint.
+
+HyperLink adds a volume-tiered account limit of 5 to 100 resting orders, requires a `cloid` on
+every order, applies lower per-asset leverage caps, and exposes only signed private account state.
+Passivbot defaults to five resting orders, permits an operator-verified `open_order_limit` from 5
+through 100 in the private account entry, and gives risk-critical and reduce-only orders priority
+when the Rust ideal set exceeds that execution limit. An exact documented capacity rejection
+reduces the process-local cap to the current authoritative open-order count, bounded below by five;
+restart restores the configured cap. Market/IOC orders do not consume this resting-order budget.
+
+Private requests are serialized with bounded pacing. Private WebSocket support is disabled until
+signed subscriptions receive a connector-specific audit. Every open order must carry authoritative
+`reduceOnly` and `cloid` semantics. If the open-order response omits them, an exact unique order-ID
+match from signed historical orders may supply them; missing, duplicate, or contradictory evidence
+fails closed. Use one agent key per process because nonces are single-use per signer. Live leverage
+is conservatively capped at 5x instead of trusting Hyperliquid's higher public metadata. HIP-3 and
+Hyperliquid vault operation are not supported through this connector.
 
 ## Bitunix Futures
 

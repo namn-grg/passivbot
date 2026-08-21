@@ -3371,7 +3371,7 @@ class Passivbot:
             )
             if boot_stagger is None:
                 exchange_lower = (self.exchange or "").lower()
-                if exchange_lower == "hyperliquid":
+                if exchange_lower in {"hyperlink", "hyperliquid"}:
                     boot_stagger = 30.0
                 else:
                     boot_stagger = 0.0
@@ -6577,7 +6577,7 @@ class Passivbot:
         exchange_lower = str(getattr(self, "exchange", "") or "").lower()
         if str(context).lower() in {"background warmup", "background_warmup"}:
             return 1
-        if exchange_lower == "hyperliquid":
+        if exchange_lower in {"hyperlink", "hyperliquid"}:
             return 1
         if exchange_lower in {"gateio", "kucoin"} and str(context).lower() in {
             "history_replay"
@@ -8299,7 +8299,9 @@ class Passivbot:
         if fetch_delay_ms is None:
             exchange_lower = self.exchange.lower() if self.exchange else ""
             fetch_delay_ms = (
-                200.0 if exchange_lower in ("bybit", "hyperliquid", "kucoin") else 0.0
+                200.0
+                if exchange_lower in ("bybit", "hyperlink", "hyperliquid", "kucoin")
+                else 0.0
             )
         return max(0.0, float(fetch_delay_ms) / 1000.0)
 
@@ -10061,7 +10063,7 @@ class Passivbot:
 
     def _exchange_config_backoff_seconds(self, attempt: int) -> float:
         base = 2.0
-        if getattr(self, "exchange", "") in {"bybit", "hyperliquid"}:
+        if getattr(self, "exchange", "") in {"bybit", "hyperlink", "hyperliquid"}:
             base = 5.0
         return min(base * (2 ** max(int(attempt) - 1, 0)), 60.0) + random.uniform(
             0.0, 0.5
@@ -10070,6 +10072,7 @@ class Passivbot:
     def _exchange_config_success_pause_seconds(self) -> float:
         if getattr(self, "exchange", "") in {
             "bybit",
+            "hyperlink",
             "hyperliquid",
             "okx",
             "kucoin",
@@ -21580,6 +21583,10 @@ def setup_bot(config):
         from exchanges.hyperliquid import HyperliquidBot
 
         bot = HyperliquidBot(config)
+    elif user_info["exchange"] == "hyperlink":
+        from exchanges.hyperlink import HyperlinkBot
+
+        bot = HyperlinkBot(config)
     elif user_info["exchange"] == "gateio":
         from exchanges.gateio import GateIOBot
 

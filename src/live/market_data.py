@@ -142,7 +142,10 @@ def market_snapshot_ticker_strategy(bot) -> str:
             )
     if str(getattr(bot, "exchange", "") or "").lower() == "bitget":
         return "symbols"
-    if str(getattr(bot, "exchange", "") or "").lower() == "hyperliquid":
+    if str(getattr(bot, "exchange", "") or "").lower() in {
+        "hyperlink",
+        "hyperliquid",
+    }:
         return "symbols"
     if str(getattr(bot, "exchange", "") or "").lower() == "kucoin":
         return "symbols"
@@ -445,7 +448,10 @@ async def get_live_market_snapshots(
                 ordered_symbols, max_age_ms=max_age_ms
             )
         except RuntimeError as exc:
-            if str(getattr(bot, "exchange", "") or "").lower() != "hyperliquid":
+            if str(getattr(bot, "exchange", "") or "").lower() not in {
+                "hyperlink",
+                "hyperliquid",
+            }:
                 raise
             logging.debug(
                 "[market] hyperliquid primary ticker snapshot path failed | "
@@ -461,7 +467,10 @@ async def get_live_market_snapshots(
         for symbol in ordered_symbols
         if symbol not in snapshots or not snapshots[symbol].is_valid()
     ]
-    if missing and str(getattr(bot, "exchange", "") or "").lower() == "hyperliquid":
+    if missing and str(getattr(bot, "exchange", "") or "").lower() in {
+        "hyperlink",
+        "hyperliquid",
+    }:
         try:
             fetched = await bot.cca.fetch(
                 bot._hl_info_url(),
@@ -587,7 +596,10 @@ async def get_orchestrator_market_snapshots(
         try:
             snapshots = await provider.get_snapshots(symbols, max_age_ms=fetch_ttl_ms)
         except RuntimeError as exc:
-            if str(getattr(bot, "exchange", "") or "").lower() != "hyperliquid":
+            if str(getattr(bot, "exchange", "") or "").lower() not in {
+                "hyperlink",
+                "hyperliquid",
+            }:
                 raise
             logging.debug(
                 "[state] staged hyperliquid primary market snapshots failed | "
@@ -604,7 +616,8 @@ async def get_orchestrator_market_snapshots(
     if invalid:
         suffix = (
             " | attempting hyperliquid fallback"
-            if str(getattr(bot, "exchange", "") or "").lower() == "hyperliquid"
+            if str(getattr(bot, "exchange", "") or "").lower()
+            in {"hyperlink", "hyperliquid"}
             else ""
         )
         logging.debug(
@@ -613,7 +626,10 @@ async def get_orchestrator_market_snapshots(
             bot._log_symbols(invalid, limit=12),
             suffix,
         )
-        if str(getattr(bot, "exchange", "") or "").lower() == "hyperliquid":
+        if str(getattr(bot, "exchange", "") or "").lower() in {
+            "hyperlink",
+            "hyperliquid",
+        }:
             try:
                 snapshots = await bot._get_live_market_snapshots(
                     symbols,

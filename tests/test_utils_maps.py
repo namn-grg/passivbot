@@ -750,6 +750,7 @@ def test_get_quote_with_explicit_override():
     # Without override - uses hardcoded defaults
     assert utils.get_quote("binance") == "USDT"
     assert utils.get_quote("hyperliquid") == "USDC"
+    assert utils.get_quote("hyperlink") == "USDC"
 
     # With explicit override - returns the override
     assert utils.get_quote("binance", quote="USDC") == "USDC"
